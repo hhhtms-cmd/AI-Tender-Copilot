@@ -1,4 +1,28 @@
-# AI Tender — Huber FTL Tender Copilot (v3)
+# AI Tender — FTL Tender Copilot (v4)
+
+## v4 — decision paths + dollar calibration
+
+`huber_tender_copilot_v4.py` merges the v2 expected-cost engine with
+the v3 learned acceptance model and links tender history to shipment
+costs by shipment ID:
+
+- **Decision-path diagnostic**: every shipment is classified by whether
+  the planned carrier was tendered first, later, or never — separating
+  "declined, then changed" from "changed before any tender".
+- **Rate proxy**: per lane+carrier rate from OTM planned cost, else
+  median non-spot actual; implausible or thinly observed rates are
+  excluded, and spot is benchmarked to the lane median, not the
+  cheapest rate.
+- **Calibrated dollars**: cost per rejected round and an escalating
+  spot premium are estimated from the linked data (`calibrate()`),
+  replacing the v2 guesses.
+- **Backtest**: out-of-time acceptance accuracy, tender attempts, and
+  a model-based expected-cost comparison (an estimate on a rate
+  proxy, not a savings claim).
+
+Run inside the approved environment only; never commit customer data
+or outputs. Still needed: contract rates per lane+carrier, carrier
+change records (who changed, when), and tender timestamps.
 
 ## v3 — acceptance model learned from tender history
 
