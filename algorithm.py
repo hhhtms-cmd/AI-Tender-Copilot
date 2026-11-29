@@ -1,5 +1,5 @@
 """
-Huber FTL Tender Copilot - core algorithm (v2, rebuilt from scratch)
+FTL Tender Copilot - core algorithm (v2, rebuilt from scratch)
 ====================================================================
 Scenario: Full-truckload, mostly 1 order = 1 truck (no consolidation).
 Goal:     For each shipment, recommend the tender sequence that gives the
@@ -15,7 +15,7 @@ Layers
   5. Batch allocation    - daily carrier capacity, hardest loads first
 
 STATUS: Parameters marked [CALIBRATE] are placeholders. They will be replaced
-with values learned from Huber tender history once the data arrives.
+with values learned from tender history once the data arrives.
 Real client data must stay inside the IBM environment - never commit to a
 public repo.
 """
@@ -241,7 +241,7 @@ def allocate_batch(shipments: list, rates: pd.DataFrame, model: AcceptanceModel,
 
 
 # ---------------------------------------------------------------------------
-# Data adapters - fill in once Huber tender history arrives
+# Data adapters - fill in once tender history arrives
 # ---------------------------------------------------------------------------
 TENDER_HISTORY_SCHEMA = {
     "shipment_id": "OTM shipment GID",
@@ -258,7 +258,7 @@ TENDER_HISTORY_SCHEMA = {
 
 
 def load_tender_history(path: str) -> pd.DataFrame:
-    """Map Huber export to model input. Column names to confirm with Rafael."""
+    """Map the OTM export to model input. Column names to confirm with the data owner."""
     df = pd.read_csv(path)
     missing = [c for c in ("lane", "carrier", "response") if c not in df.columns]
     if missing:

@@ -2,7 +2,7 @@
 
 ## v4 — decision paths + dollar calibration
 
-`huber_tender_copilot_v4.py` merges the v2 expected-cost engine with
+`tender_copilot_v4.py` merges the v2 expected-cost engine with
 the v3 learned acceptance model and links tender history to shipment
 costs by shipment ID:
 
@@ -26,7 +26,7 @@ change records (who changed, when), and tender timestamps.
 
 ## v3 — acceptance model learned from tender history
 
-`huber_tender_copilot_v3.py` supersedes the v2 acceptance layer:
+`tender_copilot_v3.py` supersedes the v2 acceptance layer:
 
 - Layer 2 is **learned from OTM tender history** (accepted / rejected /
   expired per tender attempt) instead of hand-set coefficients.
@@ -45,12 +45,12 @@ Run inside the approved environment only; do not publish customer data
 or customer-identifying outputs. The v2 expected-cost engine
 (`algorithm.py`) and the demo UI (`index.html`) remain below.
 
-A from-scratch tendering algorithm for Huber Woods full-truckload (FTL),
+A from-scratch tendering algorithm for full-truckload (FTL),
 mostly 1 order = 1 truck. For each shipment it recommends the tender
 sequence with the **lowest expected total cost** (rate + rejection risk
 → spot), then allocates a whole batch without overloading any carrier.
 
-> ⚠️ Synthetic data only in this repo. Real Huber client data must stay
+> ⚠️ Synthetic data only in this repo. Real client data must stay
 > inside the IBM environment — never commit it here.
 
 ## Five layers
@@ -82,14 +82,14 @@ lead time, spot getting pricier near pickup — or time is tight, tender
 the most reliable carrier first. "Cheapest ≠ cheapest overall" is only
 true under those conditions.
 
-**The rejection cost at Huber is the single most important number to
+**The rejection cost is the single most important number to
 calibrate from real data. Do not guess it.**
 
 ## Calibration — parameters marked `[CALIBRATE]`
 
 In `Config` (algorithm.py): `prior_strength`, `global_accept_prior`,
 `spot_premium`, `hours_per_tender_round`, `reject_round_cost`,
-`spot_escalation_per_round`. Replace with values learned from Huber
+`spot_escalation_per_round`. Replace with values learned from
 tender history once Rafael's export arrives.
 
 ## When the data arrives
