@@ -1,4 +1,33 @@
-# AI Tender — FTL Tender Copilot (v4)
+# AI Tender — FTL Tender Copilot (v5)
+
+## v5 — contract rates replace the rate proxy
+
+`tender_copilot_v5.py` extends v4 with a contract-rate loader for the
+TL Rate Export, plus an Audit Report distance/fuel loader:
+
+- **Mixed rate semantics**: small `COST` values are USD/mile, large
+  values are flat lane rates; zero and ambiguous middle-band costs are
+  dropped, `MIN_COST` is applied as a floor, blank expiration dates are
+  treated as open-ended, and rates are filtered to the pricing window
+  (latest effective date per lane+carrier wins). State-level zone rates
+  (destination city "-") fill lanes without an exact-city rate.
+- **Distance normalization**: per-mile rates are converted with the
+  audit median lane distance where available; otherwise implied miles
+  from median planned cost over the median per-mile offer, scaled by
+  the audit-validated true/implied ratio. Lanes with neither keep only
+  flat-rate offers.
+- **Fuel uplift**: contract rates are scaled by the audit median
+  fuel/base-cost ratio so they compare with total planned cost.
+- **Fallback + coverage**: contract rates win per lane+carrier; the v4
+  proxy fills the rest, and coverage (lanes, shipments, miles source)
+  is printed on every run. Backtest and lane recommendations use the
+  merged rate table. Expected-cost deltas remain model-based estimates,
+  not savings claims — most recommended first carriers have thin lane
+  history, so evidence-based changes are reported separately.
+
+Run inside the approved environment only; never commit customer data
+or outputs. Still needed: carrier change records (who changed, when)
+and tender sent/response timestamps.
 
 ## v4 — decision paths + dollar calibration
 
@@ -21,8 +50,8 @@ costs by shipment ID:
   proxy, not a savings claim).
 
 Run inside the approved environment only; never commit customer data
-or outputs. Still needed: contract rates per lane+carrier, carrier
-change records (who changed, when), and tender timestamps.
+or outputs. Contract rates arrived in v5; still needed: carrier
+change records (who changed, when) and tender timestamps.
 
 ## v3 — acceptance model learned from tender history
 
