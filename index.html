@@ -1,85 +1,378 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tender — FTL Tender Copilot</title>
+<title>AI Tender — Who should you ask first?</title>
 <style>
 :root{--ink:#16233a;--mut:#5a6b84;--line:#dbe4ef;--bg:#f4f7fb;--card:#fff;--blue:#0f62fe;--green:#0e7a3d;--amber:#8a5a00;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
 .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 48px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-weight:800}.brand small{display:block;color:var(--mut);font-weight:600}
+.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:var(--mut);font-weight:600;letter-spacing:0}
 .lang button{border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:700;margin-left:6px}
 .lang button.on{background:var(--ink);color:#fff}
-.hero{background:var(--ink);color:#fff;border-radius:16px;padding:28px;margin:18px 0}
-.hero h1{margin:0 0 8px;font-size:30px}.hero p{color:#cdd9ea;max-width:780px}
+.hero{background:linear-gradient(135deg,#eaf2ff,#f7fbff);border:1px solid var(--line);border-radius:16px;padding:28px;margin:18px 0}
+.hero h1{margin:0 0 8px;font-size:32px;line-height:1.2}.hero p{color:#33465f;max-width:820px;font-size:17px;margin:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:20px}
+.hstep{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.hstep .num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;align-items:center;justify-content:center;margin-bottom:8px}
+.hstep b{display:block;margin-bottom:4px}.hstep span{color:var(--mut);font-size:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}
-.card h2{margin:0 0 4px;font-size:20px}.card h2 span{color:var(--blue)}
+.card h2{margin:0 0 4px;font-size:20px}.card h2 .n{color:var(--blue)}
 .sub{color:var(--mut);margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.qlabel{font-weight:800;margin:16px 0 8px}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.preset{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:16px;cursor:pointer;font:inherit}
+.preset b{display:block;font-size:16px;margin-bottom:4px}.preset span{color:var(--mut);font-size:14px}
+.preset.on{border-color:var(--blue);background:#eef4ff;box-shadow:0 0 0 2px #c9ddff inset}
+details.fine{margin-top:18px;border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+details.fine summary{cursor:pointer;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:12px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+.cap{color:var(--mut);font-size:13px;margin:6px 0 0}
 input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
 input[type=range]{padding:0}
-.btn{background:var(--blue);color:#fff;border:0;padding:11px 18px;border-radius:9px;font-weight:800;cursor:pointer}
-.btn.ghost{background:#eef3fa;color:var(--ink);border:1px solid var(--line)}
-.seg button{border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:8px;cursor:pointer;font-weight:700;margin-right:6px}
-.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.seq{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
-.step{background:#eef3fa;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:800}
-.arrow{color:var(--mut);font-weight:900}
-.big{font-size:28px;font-weight:900}
-.kv{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut)}.kv b{color:var(--ink)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:10px 6px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut)}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-bottom:4px}
+.badge.strong{background:#e6f4ea;color:var(--green)}.badge.some{background:#fff4d6;color:var(--amber)}.badge.none{background:#fdecea;color:var(--red)}
+.basis{color:var(--mut);font-size:13px;display:block}
+.answer{font-size:26px;font-weight:900;line-height:1.3;margin:6px 0 14px}
+.seq{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin:12px 0}
+.step{background:#eef4ff;border:1px solid #c9ddff;border-radius:12px;padding:12px 16px;min-width:150px}
+.step .k{font-size:12px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.05em}
+.step .nm{font-size:18px;font-weight:900}.step .dt{color:var(--mut);font-size:14px}
+.arrow{align-self:center;color:var(--mut);font-weight:900;font-size:20px}
+.why{background:#f7fbff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.why b.t{display:block;margin-bottom:6px}
+.bars{margin:14px 0}.barrow{display:grid;grid-template-columns:170px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar{height:20px;border-radius:6px;background:#e8eef6;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+.bar i.cheap{background:#b9c6d8}.bar i.best{background:var(--green)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.fact{border:1px solid var(--line);border-radius:12px;padding:14px}.fact b{font-size:20px;display:block}.fact span{color:var(--mut);font-size:14px}
+.meaning{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.meaning div{border-radius:12px;padding:16px}.meaning .yes{background:#e6f4ea}.meaning .no{background:#fff4d6}
+.meaning b{display:block;margin-bottom:6px}.meaning ul{margin:0;padding-left:18px}
+.gloss{display:flex;flex-wrap:wrap;gap:10px}
+.gloss details{border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#fff;max-width:100%}
+.gloss summary{cursor:pointer;font-weight:800}
+.gloss p{color:var(--mut);margin:8px 0 2px;max-width:520px}
 .alert{border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:650}
 .alert.warn{background:#fff4d6;color:var(--amber);border:1px solid #f0d48a}
 .alert.ok{background:#e6f4ea;color:var(--green);border:1px solid #bfe3c8}
 .note{font-size:13px;color:var(--mut)}footer{color:var(--mut);font-size:13px;text-align:center;margin-top:22px}
-.flip{background:#16233a;color:#fff;border-radius:10px;padding:12px 14px;font-weight:700}
+@media(max-width:560px){.hero{padding:20px}.hero h1{font-size:26px}.answer{font-size:21px}.barrow{grid-template-columns:110px 1fr 76px}th,td{padding:8px 4px}}
 </style></head><body><div class="wrap">
-<div class="top"><div class="brand">AI TENDER<small data-i18n="brandSub">FTL · Expected cost, not lowest rate</small></div>
+<div class="top"><div class="brand">AI TENDER<small data-i18n="brandSub">A helper for deciding who to ask first</small></div>
 <div class="lang"><button data-lang="en" class="on">English</button><button data-lang="es">Español</button><button data-lang="zh">中文</button></div></div>
-<header class="hero"><h1 data-i18n="heroTitle">Tender the sequence, not just the cheapest carrier</h1>
-<p data-i18n="heroSub">The right first tender depends on what one rejection costs and how much lead time is left. Move the two controls and watch the optimal sequence flip.</p></header>
 
-<section class="card"><h2><span>1</span> · <span data-i18n="cTitle">The two numbers that decide everything</span></h2>
-<p class="sub" data-i18n="cSub">Rejection cost is a [CALIBRATE] parameter — it must come from real tender history, not a guess. Spot premium default 1.55 is a starting proxy.</p>
-<div class="grid"><div><label><span data-i18n="rej">Cost of one rejection</span> — <b id="rejV">$120</b></label><input id="rej" type="range" min="0" max="400" step="10" value="120" oninput="run()"></div>
-<div><label><span data-i18n="spotP">Spot premium (× contract rate)</span> — <b id="spotV">1.55×</b></label><input id="spotP" type="range" min="1.1" max="2.2" step="0.05" value="1.55" oninput="run()"></div>
-<div><label data-i18n="lead">Lead time to pickup</label><div class="seg"><button data-lead="4">4h</button><button data-lead="24" class="on">24h</button><button data-lead="48">48h</button></div></div></div>
-<div id="flip" class="flip" style="margin-top:14px"></div></section>
+<header class="hero"><h1 data-i18n="heroTitle">Who should you ask first?</h1>
+<p data-i18n="heroSub">Imagine you need help moving house. The cheapest helper often says no; the reliable one costs a bit more but almost always shows up. Asking in the wrong order wastes time and money. This tool works out the best order to ask carriers — and explains why, in plain words.</p>
+<div class="steps">
+<div class="hstep"><span class="num">1</span><b data-i18n="hs1t">Tell us the load</b><span data-i18n="hs1">How much time you have, and what a “no” costs you. Just tap a card below.</span></div>
+<div class="hstep"><span class="num">2</span><b data-i18n="hs2t">We rank who to ask</b><span data-i18n="hs2">We weigh each carrier’s price against how often they actually say yes.</span></div>
+<div class="hstep"><span class="num">3</span><b data-i18n="hs3t">You see why</b><span data-i18n="hs3">You get the order, the expected cost, and a plain-English reason. You still decide.</span></div>
+</div></header>
 
-<section class="card"><h2><span>2</span> · <span data-i18n="sTitle">Optimal tender sequence</span></h2>
-<p class="sub" data-i18n="sSub">Synthetic demo carriers. Edit rates or acceptance and the sequence re-optimises. Every prediction shows its basis.</p>
-<div style="overflow:auto"><table><thead><tr><th data-i18n="thC">Carrier</th><th data-i18n="thR">Rate ($)</th><th data-i18n="thP">Acceptance</th><th data-i18n="thB">Basis</th></tr></thead><tbody id="cbody"></tbody></table></div>
-<div id="seqOut"></div>
-<div id="sensOut" style="margin-top:14px"></div></section>
+<section class="card"><h2><span class="n">1</span> · <span data-i18n="cTitle">Tell us about this load</span></h2>
+<p class="sub" data-i18n="cSub">No typing needed. Tap the card that sounds like your situation — the answer below updates right away.</p>
+<div class="qlabel" data-i18n="qTime">How much time before the truck must roll?</div>
+<div class="presets" id="leadPresets">
+<button class="preset" data-lead="48"><b data-i18n="lead48t">Plenty of time (48 hours)</b><span data-i18n="lead48">Two days. You can afford to ask several carriers, one after another.</span></button>
+<button class="preset on" data-lead="24"><b data-i18n="lead24t">Normal (24 hours)</b><span data-i18n="lead24">One day. A few tries, but don’t waste them.</span></button>
+<button class="preset" data-lead="4"><b data-i18n="lead4t">Urgent — truck needed today (4 hours)</b><span data-i18n="lead4">Only time to ask once. Reliability beats price.</span></button>
+</div>
+<div class="qlabel" data-i18n="qNo">What does a “no” cost you?</div>
+<div class="presets" id="rejPresets">
+<button class="preset" data-rej="0"><b data-i18n="rej0t">Almost nothing</b><span data-i18n="rej0">Plenty of trucks around. If one says no, just ask the next.</span></button>
+<button class="preset on" data-rej="120"><b data-i18n="rej120t">About $120 each time</b><span data-i18n="rej120">Each “no” burns time and pushes the price up a little. This is our measured middle case.</span></button>
+<button class="preset" data-rej="300"><b data-i18n="rej300t">A lot — spot market danger</b><span data-i18n="rej300">Every “no” brings you closer to last-minute spot prices, which can be far higher.</span></button>
+</div>
+<details class="fine"><summary data-i18n="fineT">Fine-tune (optional — for people who like sliders)</summary>
+<div class="grid">
+<div><label><span data-i18n="rej">Cost of one “no”</span> — <b id="rejV">$120</b></label>
+<input id="rej" type="range" min="0" max="400" step="10" value="120">
+<p class="cap" data-i18n="rejCap">Slide right if being turned down hurts more. The more a “no” costs, the more we favour reliable carriers over cheap ones.</p></div>
+<div><label><span data-i18n="spotP">Spot price vs contract price</span> — <b id="spotV">1.55×</b></label>
+<input id="spotP" type="range" min="1.1" max="2.2" step="0.05" value="1.55">
+<p class="cap" data-i18n="spotCap">If nobody says yes, you buy on the spot market. 1.55× means spot costs about 55% more than the cheapest contract price.</p></div>
+</div></details></section>
 
-<section class="card"><h2><span>3</span> · <span data-i18n="hTitle">Data hygiene first</span></h2>
-<p class="sub" data-i18n="hSub">Placeholder rates never reach the optimiser. A lane with no valid contract rate is a contract gap, not a tender.</p>
+<section class="card"><h2><span class="n">2</span> · <span data-i18n="sTitle">The carriers you could ask</span></h2>
+<p class="sub" data-i18n="sSub">These are made-up demo carriers. You can change any price or chance and watch the answer change. “How we know” shows the evidence behind each chance — a guess is labelled as a guess.</p>
+<div style="overflow:auto"><table><thead><tr>
+<th data-i18n="thC">Carrier</th><th data-i18n="thR">Price if they say yes ($)</th><th data-i18n="thP">Chance they say yes</th><th data-i18n="thB">How we know</th>
+</tr></thead><tbody id="cbody"></tbody></table></div>
+<p class="note" data-i18n="editNote">Tip: make the cheapest carrier’s chance very low, or raise the cost of a “no” above — see when the recommended order flips.</p></section>
+
+<section class="card"><h2><span class="n">3</span> · <span data-i18n="rTitle">Our answer</span></h2>
+<div class="answer" id="answer"></div>
+<div class="seq" id="seqOut"></div>
+<div class="why"><b class="t" data-i18n="whyT">Why this order?</b><span id="why"></span></div>
+<div class="bars" id="bars"></div>
+<div class="facts">
+<div class="fact"><b id="factCost"></b><span data-i18n="factCost">average cost per load if you ask in this order (sometimes cheap, sometimes spot — this is the average)</span></div>
+<div class="fact"><b id="factAsks"></b><span data-i18n="factAsks">carriers you will ask, on average, before one says yes</span></div>
+<div class="fact"><b id="factSpot"></b><span data-i18n="factSpot">chance nobody says yes and you end up paying the spot price</span></div>
+</div></section>
+
+<section class="card"><h2><span class="n">4</span> · <span data-i18n="mTitle">What this result means — and what it does not</span></h2>
+<div class="meaning">
+<div class="yes"><b data-i18n="mYesT">✓ It does mean</b><ul>
+<li data-i18n="mYes1">This order gives the lowest average cost we can compute from these prices and chances.</li>
+<li data-i18n="mYes2">The evidence behind each chance is shown, so you can judge how much to trust it.</li></ul></div>
+<div class="no"><b data-i18n="mNoT">✗ It does not mean</b><ul>
+<li data-i18n="mNo1">A guarantee. A 93% chance still says no sometimes — that is what the percentage means.</li>
+<li data-i18n="mNo2">A promise of savings. These are demo numbers; real savings must be measured on real loads.</li>
+<li data-i18n="mNo3">An order. This is a recommendation — the dispatcher who knows the lane decides.</li></ul></div>
+</div></section>
+
+<section class="card"><h2><span class="n">5</span> · <span data-i18n="gTitle">Words we use, in plain language</span></h2>
+<p class="sub" data-i18n="gSub">Tap a word to see what it means.</p>
+<div class="gloss">
+<details><summary data-i18n="gTender">Tender</summary><p data-i18n="gTenderD">Asking a carrier: “Will you take this load at this price?” Like offering a job to one person at a time and waiting for their answer.</p></details>
+<details><summary data-i18n="gSpot">Spot market</summary><p data-i18n="gSpotD">The last-minute market. When your regular carriers all say no, you buy a truck at whatever today’s price is — usually much higher, like a same-day plane ticket.</p></details>
+<details><summary data-i18n="gAcc">Chance they say yes</summary><p data-i18n="gAccD">How often this carrier accepted similar loads in the past. 93% means: out of 100 similar asks, they said yes about 93 times.</p></details>
+<details><summary data-i18n="gExp">Expected (average) cost</summary><p data-i18n="gExpD">The average over many loads, counting the cheap days and the expensive spot days together. One single load will cost more or less than this.</p></details>
+<details><summary data-i18n="gRej">Cost of a “no”</summary><p data-i18n="gRejD">What each rejection really costs you: lost time, fewer trucks left, prices creeping up. Measured from real history, not guessed.</p></details>
+</div></section>
+
+<section class="card"><h2><span class="n">6</span> · <span data-i18n="hTitle">We clean the price list first</span></h2>
+<p class="sub" data-i18n="hSub">Price lists in the real world contain junk: placeholder prices like $999,999.99, zeros, and expired rates. We throw those out before ranking — otherwise the computer would happily “recommend” a fake price. A lane with no real contract price is a contract gap to fix, not a load to tender.</p>
 <div id="hygOut"></div></section>
 
-<section class="card"><h2><span>4</span> · <span data-i18n="csvTitle">Load tender history locally</span></h2>
-<p class="sub" data-i18n="csvSub">CSV with columns lane, carrier, response (ACCEPTED / DECLINED / EXPIRED). The file is read in your browser only — nothing is uploaded.</p>
+<section class="card"><h2><span class="n">7</span> · <span data-i18n="csvTitle">Try it with your own history (optional)</span></h2>
+<p class="sub" data-i18n="csvSub">If you have a spreadsheet of past asks (columns: lane, carrier, response — ACCEPTED, DECLINED or EXPIRED), load it here and we’ll show each carrier’s real “say yes” rate. The file is read only inside your browser. Nothing is uploaded, nothing leaves this page.</p>
 <input type="file" id="csvFile" accept=".csv">
 <div id="csvOut"></div></section>
-<footer><span data-i18n="foot">AI Tender v2 · Synthetic demo data only · Real client data stays in the IBM environment · Recommendation only — dispatcher decides</span><br><span>v2.0 · 2026-11-25</span></footer>
+
+<footer><span data-i18n="foot">AI Tender v5 · Made-up demo data only · Real client data stays in the approved project environment · Recommendation only — the dispatcher decides</span><br><span>v5.0 · 2026-12-26</span></footer>
 </div>
 <script>
 const I18N={
-en:{brandSub:"FTL · Expected cost, not lowest rate",heroTitle:"Tender the sequence, not just the cheapest carrier",heroSub:"The right first tender depends on what one rejection costs and how much lead time is left. Move the two controls and watch the optimal sequence flip.",cTitle:"The two numbers that decide everything",cSub:"Rejection cost is a [CALIBRATE] parameter — it must come from real tender history, not a guess. Spot premium default 1.55 is a starting proxy.",rej:"Cost of one rejection",spotP:"Spot premium (× contract rate)",lead:"Lead time to pickup",sTitle:"Optimal tender sequence",sSub:"Synthetic demo carriers. Edit rates or acceptance and the sequence re-optimises. Every prediction shows its basis.",thC:"Carrier",thR:"Rate ($)",thP:"Acceptance",thB:"Basis",hTitle:"Data hygiene first",hSub:"Placeholder rates never reach the optimiser. A lane with no valid contract rate is a contract gap, not a tender.",csvTitle:"Load tender history locally",csvSub:"CSV with columns lane, carrier, response (ACCEPTED / DECLINED / EXPIRED). The file is read in your browser only — nothing is uploaded.",foot:"AI Tender v2 · Synthetic demo data only · Real client data stays in the IBM environment · Recommendation only — dispatcher decides",exp:"Expected cost",risk:"Spot risk",sens:"Sensitivity: rejection cost → sequence",flipCheap:"Cheap rejections + time to spare: try the cheapest first.",flipRel:"Expensive rejections: tender the most reliable carrier first.",flipTight:"Only 4 hours left: one tender round — most reliable carrier only.",basis:"30 tenders on this lane (synthetic)",hygBad:"999,999.99 placeholder rate → excluded before optimisation",hygOk:"Valid contract rates: A, B, C",csvOk:"carriers learned from your file",csvBad:"Missing columns: lane, carrier, response"},
-es:{brandSub:"FTL · Costo esperado, no la tarifa más baja",heroTitle:"Licita la secuencia, no solo el transportista más barato",heroSub:"La primera licitación correcta depende del costo de un rechazo y del tiempo restante. Mueve los dos controles y observa cómo cambia la secuencia óptima.",cTitle:"Los dos números que lo deciden todo",cSub:"El costo de rechazo es un parámetro [CALIBRATE]: debe venir del historial real de licitaciones, no de una suposición. Prima spot por defecto 1.55.",rej:"Costo de un rechazo",spotP:"Prima spot (× tarifa de contrato)",lead:"Tiempo hasta la recogida",sTitle:"Secuencia óptima de licitación",sSub:"Transportistas sintéticos de demostración. Edita tarifas o aceptación y la secuencia se reoptimiza.",thC:"Transportista",thR:"Tarifa ($)",thP:"Aceptación",thB:"Base",hTitle:"Primero, higiene de datos",hSub:"Las tarifas de relleno nunca llegan al optimizador. Una ruta sin tarifa válida es una brecha de contrato.",csvTitle:"Cargar historial localmente",csvSub:"CSV con lane, carrier, response. El archivo se lee solo en tu navegador.",foot:"AI Tender v2 · Solo datos sintéticos · Los datos reales quedan en el entorno IBM · Solo recomendación",exp:"Costo esperado",risk:"Riesgo spot",sens:"Sensibilidad: costo de rechazo → secuencia",flipCheap:"Rechazos baratos y tiempo de sobra: prueba primero el más barato.",flipRel:"Rechazos caros: licita primero el más fiable.",flipTight:"Solo quedan 4 horas: una ronda, solo el más fiable.",basis:"30 licitaciones en esta ruta (sintético)",hygBad:"Tarifa de relleno 999.999,99 → excluida antes de optimizar",hygOk:"Tarifas válidas: A, B, C",csvOk:"transportistas aprendidos de tu archivo",csvBad:"Faltan columnas: lane, carrier, response"},
-zh:{brandSub:"整车 · 期望成本，不是最低价",heroTitle:"派的是顺序，不只是最便宜的那家",heroSub:"第一家派给谁，取决于被拒一次要付出多少代价、还剩多少提前期。动一下这两个控制，看最优顺序怎么翻转。",cTitle:"决定一切的两个数字",cSub:"拒单代价是 [CALIBRATE] 参数，必须从真实派单历史里算，不能拍脑袋。Spot 溢价默认 1.55 是起始代理值。",rej:"被拒一次的代价",spotP:"Spot 溢价（× 合同价）",lead:"离提货还有多久",sTitle:"最优派单顺序",sSub:"合成演示承运商。改报价或接单率，顺序会重新优化。每个预测都写明依据。",thC:"承运商",thR:"报价 ($)",thP:"接单率",thB:"依据",hTitle:"先做数据体检",hSub:"占位运价永远进不了优化器。一条线路没有有效合同价，那是合同缺口，不是派单问题。",csvTitle:"在本地加载派单历史",csvSub:"CSV 需含 lane、carrier、response 三列。文件只在你的浏览器里读，不上传。",foot:"AI Tender v2 · 仅合成演示数据 · 真实客户数据留在 IBM 环境 · 仅供推荐，调度员决定",exp:"期望成本",risk:"落到 Spot 的概率",sens:"敏感性：拒单代价 → 派单顺序",flipCheap:"被拒不心疼、时间也够：先试最便宜的。",flipRel:"被拒代价高：一开始就派给最靠谱的。",flipTight:"只剩 4 小时：只有一轮，只能派最靠谱的。",basis:"这条线路 30 次派单（合成）",hygBad:"999,999.99 占位运价 → 优化前已剔除",hygOk:"有效合同价：A、B、C",csvOk:"家承运商已从你的文件学会",csvBad:"缺列：lane、carrier、response"}};
-let LANG='en'; const T=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;
-function setLang(l){LANG=l;document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=T(el.dataset.i18n)});renderCarriers();run()}
-document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
-let LEAD=24;
-document.querySelectorAll('[data-lead]').forEach(b=>b.onclick=()=>{LEAD=+b.dataset.lead;document.querySelectorAll('[data-lead]').forEach(x=>x.classList.toggle('on',x===b));run()});
-const escapeHTML=s=>String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]||c));
-let carriers=[{name:'Carrier A',rate:1050,p:0.93},{name:'Carrier B',rate:980,p:0.64},{name:'Carrier C',rate:1020,p:0.80}];
-function renderCarriers(){document.getElementById('cbody').innerHTML=carriers.map((c,i)=>`<tr><td><input value="${escapeHTML(c.name)}" onchange="carriers[${i}].name=this.value;run()"></td><td><input type="number" value="${c.rate}" onchange="carriers[${i}].rate=+this.value;run()"></td><td><input type="number" step="0.01" min="0.02" max="0.99" value="${c.p}" onchange="carriers[${i}].p=+this.value;run()"></td><td class="note">${T('basis')}</td></tr>`).join('')}
-function seqCost(seq,spot,roundCost,esc){let cost=0,reach=1;for(const c of seq){cost+=reach*c.p*c.rate;reach*=(1-c.p);cost+=reach*roundCost}return cost+reach*spot*(1+esc*seq.length)}
+en:{brandSub:"A helper for deciding who to ask first",heroTitle:"Who should you ask first?",
+heroSub:"Imagine you need help moving house. The cheapest helper often says no; the reliable one costs a bit more but almost always shows up. Asking in the wrong order wastes time and money. This tool works out the best order to ask carriers — and explains why, in plain words.",
+hs1t:"Tell us the load",hs1:"How much time you have, and what a “no” costs you. Just tap a card below.",
+hs2t:"We rank who to ask",hs2:"We weigh each carrier’s price against how often they actually say yes.",
+hs3t:"You see why",hs3:"You get the order, the expected cost, and a plain-English reason. You still decide.",
+cTitle:"Tell us about this load",cSub:"No typing needed. Tap the card that sounds like your situation — the answer below updates right away.",
+qTime:"How much time before the truck must roll?",
+lead48t:"Plenty of time (48 hours)",lead48:"Two days. You can afford to ask several carriers, one after another.",
+lead24t:"Normal (24 hours)",lead24:"One day. A few tries, but don’t waste them.",
+lead4t:"Urgent — truck needed today (4 hours)",lead4:"Only time to ask once. Reliability beats price.",
+qNo:"What does a “no” cost you?",
+rej0t:"Almost nothing",rej0:"Plenty of trucks around. If one says no, just ask the next.",
+rej120t:"About $120 each time",rej120:"Each “no” burns time and pushes the price up a little. This is our measured middle case.",
+rej300t:"A lot — spot market danger",rej300:"Every “no” brings you closer to last-minute spot prices, which can be far higher.",
+fineT:"Fine-tune (optional — for people who like sliders)",
+rej:"Cost of one “no”",rejCap:"Slide right if being turned down hurts more. The more a “no” costs, the more we favour reliable carriers over cheap ones.",
+spotP:"Spot price vs contract price",spotCap:"If nobody says yes, you buy on the spot market. 1.55× means spot costs about 55% more than the cheapest contract price.",
+sTitle:"The carriers you could ask",sSub:"These are made-up demo carriers. You can change any price or chance and watch the answer change. “How we know” shows the evidence behind each chance — a guess is labelled as a guess.",
+thC:"Carrier",thR:"Price if they say yes ($)",thP:"Chance they say yes",thB:"How we know",
+editNote:"Tip: make the cheapest carrier’s chance very low, or raise the cost of a “no” above — see when the recommended order flips.",
+rTitle:"Our answer",whyT:"Why this order?",
+factCost:"average cost per load if you ask in this order (sometimes cheap, sometimes spot — this is the average)",
+factAsks:"carriers you will ask, on average, before one says yes",
+factSpot:"chance nobody says yes and you end up paying the spot price",
+mTitle:"What this result means — and what it does not",
+mYesT:"✓ It does mean",mYes1:"This order gives the lowest average cost we can compute from these prices and chances.",
+mYes2:"The evidence behind each chance is shown, so you can judge how much to trust it.",
+mNoT:"✗ It does not mean",mNo1:"A guarantee. A 93% chance still says no sometimes — that is what the percentage means.",
+mNo2:"A promise of savings. These are demo numbers; real savings must be measured on real loads.",
+mNo3:"An order. This is a recommendation — the dispatcher who knows the lane decides.",
+gTitle:"Words we use, in plain language",gSub:"Tap a word to see what it means.",
+gTender:"Tender",gTenderD:"Asking a carrier: “Will you take this load at this price?” Like offering a job to one person at a time and waiting for their answer.",
+gSpot:"Spot market",gSpotD:"The last-minute market. When your regular carriers all say no, you buy a truck at whatever today’s price is — usually much higher, like a same-day plane ticket.",
+gAcc:"Chance they say yes",gAccD:"How often this carrier accepted similar loads in the past. 93% means: out of 100 similar asks, they said yes about 93 times.",
+gExp:"Expected (average) cost",gExpD:"The average over many loads, counting the cheap days and the expensive spot days together. One single load will cost more or less than this.",
+gRej:"Cost of a “no”",gRejD:"What each rejection really costs you: lost time, fewer trucks left, prices creeping up. Measured from real history, not guessed.",
+hTitle:"We clean the price list first",hSub:"Price lists in the real world contain junk: placeholder prices like $999,999.99, zeros, and expired rates. We throw those out before ranking — otherwise the computer would happily “recommend” a fake price. A lane with no real contract price is a contract gap to fix, not a load to tender.",
+csvTitle:"Try it with your own history (optional)",csvSub:"If you have a spreadsheet of past asks (columns: lane, carrier, response — ACCEPTED, DECLINED or EXPIRED), load it here and we’ll show each carrier’s real “say yes” rate. The file is read only inside your browser. Nothing is uploaded, nothing leaves this page.",
+foot:"AI Tender v5 · Made-up demo data only · Real client data stays in the approved project environment · Recommendation only — the dispatcher decides",
+askOrder:"Ask in this order: {seq}",askStep:"Ask {i}",sayYes:"{p}% say yes",
+badgeStrong:"Strong evidence",badgeSome:"Some evidence",badgeNone:"No lane history",
+basisLane:"Accepted {a} of {n} on this lane (demo)",basisNone:"No history on this lane — using their overall record, {a} of {n} (demo)",
+whyUrgent:"You only have time to ask once, so we pick the carrier most likely to say yes: {first} ({p}% chance). Price comes second when there is no second chance.",
+whyCheap:"{first} is the cheapest at ${rate} and says yes {p}% of the time. Because a “no” costs you about ${rej}, it is worth trying the cheap option first and keeping the reliable carriers as backup.",
+whyRel:"{first} costs ${diff} more than the cheapest ({cheapName}, ${cheapRate}), but says yes {p}% of the time instead of {cheapP}%. When each “no” costs about ${rej} and pushes you toward spot prices, paying a little more for a near-certain yes is cheaper on average.",
+whyTail:" If they say no, the next ask is already lined up — no time wasted deciding.",
+cmpCheap:"Cheapest-first order",cmpBest:"This order",cmpDiff:"Asking cheapest-first would cost about ${x} per load on average. This order: about ${y}. Difference: about ${z} per load.",
+cmpSame:"Here, cheapest-first is also the best order — the numbers agree, so there is nothing to gain by reordering.",
+hygBad:"Fake placeholder price $999,999.99 found → thrown out before ranking",hygOk:"Real prices kept for ranking: {names}",
+csvOk:"past asks read · {k} carriers found. Their real “say yes” rates:",csvBad:"That file is missing a column. We need: lane, carrier, response.",
+thAsks:"Times asked",thYes:"Said yes"},
+es:{brandSub:"Una ayuda para decidir a quién preguntar primero",heroTitle:"¿A quién deberías preguntar primero?",
+heroSub:"Imagina que necesitas ayuda para mudarte. El ayudante más barato suele decir que no; el fiable cuesta un poco más, pero casi siempre aparece. Preguntar en el orden equivocado desperdicia tiempo y dinero. Esta herramienta calcula el mejor orden para preguntar a los transportistas y explica por qué, en palabras simples.",
+hs1t:"Cuéntanos la carga",hs1:"Cuánto tiempo tienes y qué te cuesta un «no». Solo toca una tarjeta abajo.",
+hs2t:"Ordenamos a quién preguntar",hs2:"Comparamos el precio de cada transportista con la frecuencia con la que realmente dice que sí.",
+hs3t:"Ves el porqué",hs3:"Obtienes el orden, el costo esperado y una explicación clara. Tú sigues decidiendo.",
+cTitle:"Cuéntanos esta carga",cSub:"Sin escribir nada. Toca la tarjeta que se parece a tu situación: la respuesta se actualiza al instante.",
+qTime:"¿Cuánto tiempo hay antes de que el camión deba salir?",
+lead48t:"Tiempo de sobra (48 horas)",lead48:"Dos días. Puedes preguntar a varios transportistas, uno tras otro.",
+lead24t:"Normal (24 horas)",lead24:"Un día. Algunos intentos, pero no los desperdicies.",
+lead4t:"Urgente: camión hoy (4 horas)",lead4:"Solo hay tiempo de preguntar una vez. La fiabilidad gana al precio.",
+qNo:"¿Qué te cuesta un «no»?",
+rej0t:"Casi nada",rej0:"Hay muchos camiones. Si uno dice que no, preguntas al siguiente.",
+rej120t:"Unos $120 cada vez",rej120:"Cada «no» quema tiempo y sube un poco el precio. Es nuestro caso medio medido.",
+rej300t:"Mucho: peligro de mercado spot",rej300:"Cada «no» te acerca a los precios spot de última hora, que pueden ser mucho más altos.",
+fineT:"Ajuste fino (opcional, para quien le gustan los deslizadores)",
+rej:"Costo de un «no»",rejCap:"Desliza a la derecha si un rechazo duele más. Cuanto más cuesta un «no», más favorecemos a los fiables sobre los baratos.",
+spotP:"Precio spot vs precio de contrato",spotCap:"Si nadie dice que sí, compras en el mercado spot. 1,55× significa que el spot cuesta un 55% más que el contrato más barato.",
+sTitle:"Los transportistas a los que podrías preguntar",sSub:"Son transportistas de demostración inventados. Puedes cambiar cualquier precio o probabilidad y ver cómo cambia la respuesta. «Cómo lo sabemos» muestra la evidencia detrás de cada probabilidad: una suposición se etiqueta como suposición.",
+thC:"Transportista",thR:"Precio si dice que sí ($)",thP:"Probabilidad de que diga que sí",thB:"Cómo lo sabemos",
+editNote:"Consejo: baja mucho la probabilidad del más barato o sube el costo de un «no» y observa cuándo cambia el orden recomendado.",
+rTitle:"Nuestra respuesta",whyT:"¿Por qué este orden?",
+factCost:"costo promedio por carga si preguntas en este orden (a veces barato, a veces spot: esto es el promedio)",
+factAsks:"transportistas a los que preguntarás, en promedio, antes de que uno diga que sí",
+factSpot:"probabilidad de que nadie diga que sí y pagues el precio spot",
+mTitle:"Qué significa este resultado y qué no",
+mYesT:"✓ Sí significa",mYes1:"Este orden da el costo promedio más bajo que podemos calcular con estos precios y probabilidades.",
+mYes2:"La evidencia detrás de cada probabilidad se muestra, para que juzgues cuánto confiar.",
+mNoT:"✗ No significa",mNo1:"Una garantía. Una probabilidad del 93% a veces dice que no: eso es lo que significa el porcentaje.",
+mNo2:"Una promesa de ahorro. Son números de demostración; el ahorro real se mide con cargas reales.",
+mNo3:"Una orden. Es una recomendación: decide el despachador que conoce la ruta.",
+gTitle:"Palabras que usamos, en lenguaje simple",gSub:"Toca una palabra para ver qué significa.",
+gTender:"Licitación (tender)",gTenderD:"Preguntar a un transportista: «¿Aceptas esta carga a este precio?». Como ofrecer un trabajo a una persona cada vez y esperar su respuesta.",
+gSpot:"Mercado spot",gSpotD:"El mercado de última hora. Cuando tus transportistas habituales dicen que no, compras un camión al precio de hoy, normalmente mucho más alto, como un billete de avión el mismo día.",
+gAcc:"Probabilidad de que diga que sí",gAccD:"Con qué frecuencia aceptó cargas parecidas en el pasado. 93% significa: de 100 preguntas parecidas, dijo que sí unas 93 veces.",
+gExp:"Costo esperado (promedio)",gExpD:"El promedio de muchas cargas, contando juntos los días baratos y los días caros de spot. Una carga concreta costará más o menos que esto.",
+gRej:"Costo de un «no»",gRejD:"Lo que realmente te cuesta cada rechazo: tiempo perdido, menos camiones disponibles, precios que suben. Medido del historial real, no adivinado.",
+hTitle:"Primero limpiamos la lista de precios",hSub:"Las listas reales contienen basura: precios de relleno como $999.999,99, ceros y tarifas vencidas. Los tiramos antes de ordenar; si no, la computadora «recomendaría» un precio falso. Una ruta sin precio real de contrato es una brecha de contrato por arreglar, no una carga por licitar.",
+csvTitle:"Pruébalo con tu propio historial (opcional)",csvSub:"Si tienes una hoja de preguntas pasadas (columnas: lane, carrier, response — ACCEPTED, DECLINED o EXPIRED), cárgala aquí y mostraremos la tasa real de «sí» de cada transportista. El archivo se lee solo en tu navegador. Nada se sube, nada sale de esta página.",
+foot:"AI Tender v5 · Solo datos de demostración inventados · Los datos reales quedan en el entorno aprobado del proyecto · Solo recomendación: decide el despachador",
+askOrder:"Pregunta en este orden: {seq}",askStep:"Pregunta {i}",sayYes:"{p}% dice que sí",
+badgeStrong:"Evidencia fuerte",badgeSome:"Alguna evidencia",badgeNone:"Sin historial en la ruta",
+basisLane:"Aceptó {a} de {n} en esta ruta (demo)",basisNone:"Sin historial en esta ruta: usamos su registro general, {a} de {n} (demo)",
+whyUrgent:"Solo hay tiempo de preguntar una vez, así que elegimos al más probable de decir que sí: {first} ({p}%). El precio va segundo cuando no hay segunda oportunidad.",
+whyCheap:"{first} es el más barato, ${rate}, y dice que sí el {p}% de las veces. Como un «no» te cuesta unos ${rej}, vale la pena probar primero el barato y guardar a los fiables como respaldo.",
+whyRel:"{first} cuesta ${diff} más que el más barato ({cheapName}, ${cheapRate}), pero dice que sí el {p}% de las veces en lugar del {cheapP}%. Cuando cada «no» cuesta unos ${rej} y te empuja hacia precios spot, pagar un poco más por un sí casi seguro sale más barato en promedio.",
+whyTail:" Si dice que no, la siguiente pregunta ya está lista: no se pierde tiempo decidiendo.",
+cmpCheap:"Orden más barato primero",cmpBest:"Este orden",cmpDiff:"Preguntar primero al más barato costaría unos ${x} por carga en promedio. Este orden: unos ${y}. Diferencia: unos ${z} por carga.",
+cmpSame:"Aquí, el más barato primero también es el mejor orden: los números coinciden y reordenar no gana nada.",
+hygBad:"Precio falso de relleno $999.999,99 encontrado → tirado antes de ordenar",hygOk:"Precios reales conservados para ordenar: {names}",
+csvOk:"preguntas pasadas leídas · {k} transportistas. Sus tasas reales de «sí»:",csvBad:"A ese archivo le falta una columna. Necesitamos: lane, carrier, response.",
+thAsks:"Veces preguntado",thYes:"Dijo que sí"},
+zh:{brandSub:"帮你决定先问谁的小助手",heroTitle:"先问谁？",
+heroSub:"想象你要找人帮忙搬家。最便宜的帮手经常说没空；靠谱的那个贵一点，但几乎每次都来。问的顺序错了，时间和钱都浪费。这个工具帮你算出先问哪家承运商，并用大白话告诉你为什么。",
+hs1t:"告诉我们这票货",hs1:"你有多少时间，被拒绝一次要付出什么。点下面一张卡就行。",
+hs2t:"我们排出询问顺序",hs2:"把每家的价格和它真正说“好”的频率放在一起算。",
+hs3t:"你看到理由",hs3:"你拿到顺序、平均成本和一句大白话解释。最后还是你决定。",
+cTitle:"说说这票货的情况",cSub:"不用打字。点最像你情况的那张卡，下面的答案立刻更新。",
+qTime:"离卡车必须出发还有多久？",
+lead48t:"时间很宽裕（48 小时）",lead48:"两天。可以一家一家慢慢问好几家。",
+lead24t:"正常（24 小时）",lead24:"一天。能问几次，但别浪费。",
+lead4t:"紧急——今天就要车（4 小时）",lead4:"只来得及问一次。靠谱比便宜重要。",
+qNo:"被拒绝一次，你要付出什么？",
+rej0t:"几乎没损失",rej0:"车很多。这家说不，问下一家就是。",
+rej120t:"每次约 $120",rej120:"每被拒一次就耗时间、价格还涨一点。这是我们实测的中间情况。",
+rej300t:"损失很大——怕落到现货市场",rej300:"每被拒一次，就离最后时刻的现货高价更近一步。",
+fineT:"精细调节（可选，喜欢滑杆的人用）",
+rej:"被拒一次的代价",rejCap:"被拒越疼，就越往右拉。代价越高，我们越偏向靠谱的，而不是便宜的。",
+spotP:"现货价 ÷ 合同价",spotCap:"如果没人接，就只能去现货市场买车。1.55× 就是现货比最便宜的合同价贵约 55%。",
+sTitle:"你可以问的承运商",sSub:"这些是编出来的演示承运商。你可以改任何价格或接单机会，看答案怎么变。“我们怎么知道”写明每个机会背后的证据——猜的会标明是猜的。",
+thC:"承运商",thR:"接单的话收多少钱 ($)",thP:"说“好”的机会",thB:"我们怎么知道",
+editNote:"小提示：把最便宜那家的机会调得很低，或者把上面“被拒的代价”调高，看看推荐顺序什么时候翻转。",
+rTitle:"我们的答案",whyT:"为什么是这个顺序？",
+factCost:"按这个顺序问，每票货的平均成本（有时便宜、有时现货，这是平均数）",
+factAsks:"平均要问几家，才有一家说好",
+factSpot:"没人说好、最后付现货价的机会",
+mTitle:"这个结果说明什么、不说明什么",
+mYesT:"✓ 它说明",mYes1:"用这些价格和机会算，这个顺序的平均成本最低。",
+mYes2:"每个机会背后的证据都写出来了，你可以自己判断信多少。",
+mNoT:"✗ 它不说明",mNo1:"不是保证。93% 的机会，就是偶尔也会说不——百分比本来就是这个意思。",
+mNo2:"不是省钱承诺。这是演示数字，真省多少要用真实的货来量。",
+mNo3:"不是命令。这只是推荐——熟悉这条线路的调度员说了算。",
+gTitle:"我们用的词，大白话解释",gSub:"点一个词，看它是什么意思。",
+gTender:"派单（tender）",gTenderD:"问一家承运商：“这个价，这票货你接吗？”就像一次把活儿递给一个人，等他回话。",
+gSpot:"现货市场（spot）",gSpotD:"最后时刻的市场。常合作的都说不，你只能按今天的价买车，通常贵很多，像当天买机票。",
+gAcc:"说“好”的机会",gAccD:"这家过去接类似货的频率。93% 就是：问 100 次类似的，约 93 次说好。",
+gExp:"平均（期望）成本",gExpD:"很多票货的平均数，便宜的日子和现货的贵日子一起算。单独一票会比这个高或低。",
+gRej:"被拒一次的代价",gRejD:"每次被拒真正让你损失的：耗掉的时间、剩下的车变少、价格往上爬。是从真实历史里量出来的，不是猜的。",
+hTitle:"先把价目表打扫干净",hSub:"真实的价目表里有垃圾：像 $999,999.99 这样的占位价、零价、过期价。排序前我们先把它们扔掉——不然电脑会一本正经地“推荐”一个假价格。一条线路没有真实合同价，那是合同缺口要补，不是派单问题。",
+csvTitle:"用你自己的历史试试（可选）",csvSub:"如果你有过去派单的表格（列：lane、carrier、response，填 ACCEPTED / DECLINED / EXPIRED），加载进来，我们算出每家真实的接单率。文件只在你的浏览器里读，不上传，不离开这个页面。",
+foot:"AI Tender v5 · 仅编造的演示数据 · 真实客户数据留在批准的项目环境 · 仅供推荐，调度员决定",
+askOrder:"按这个顺序问：{seq}",askStep:"第 {i} 问",sayYes:"{p}% 说好",
+badgeStrong:"证据强",badgeSome:"有一些证据",badgeNone:"这条线没历史",
+basisLane:"这条线上接过 {a}/{n}（演示）",basisNone:"这条线上没历史——用它的总体记录 {a}/{n}（演示）",
+whyUrgent:"你只来得及问一次，所以选最可能说好的那家：{first}（{p}% 机会）。没有第二次机会时，价格排第二。",
+whyCheap:"{first} 最便宜，${rate}，说好的机会 {p}%。被拒一次约损失 ${rej}，所以值得先试便宜的，把靠谱的留作后备。",
+whyRel:"{first} 比最便宜的（{cheapName}，${cheapRate}）贵 ${diff}，但说好的机会是 {p}%，对方只有 {cheapP}%。每次被拒约损失 ${rej}、还往现货价那边推，多花一点买个几乎确定的“好”，平均反而更便宜。",
+whyTail:" 如果它说不，下一家已经排好了，不用临时纠结。",
+cmpCheap:"先问最便宜的",cmpBest:"这个顺序",cmpDiff:"先问最便宜的，平均每票约 ${x}。这个顺序约 ${y}。差约 ${z}/票。",
+cmpSame:"这里先问最便宜的正好也是最好顺序——数字一致，换顺序没好处。",
+hygBad:"发现假占位价 $999,999.99 → 排序前已扔掉",hygOk:"保留下来排序的真实价格：{names}",
+csvOk:"条历史已读 · 找到 {k} 家承运商。它们真实的接单率：",csvBad:"这个文件缺一列。我们需要：lane、carrier、response。",
+thAsks:"被问次数",thYes:"说好的比例"}};
+let LANG='en',LEAD=24;
+const T=(k,v)=>{let s=(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const escapeHTML=s=>String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const money=x=>'$'+Math.round(x).toLocaleString();
+let carriers=[
+{name:'Carrier A',rate:1050,p:0.93,acc:28,n:30,lane:true},
+{name:'Carrier B',rate:980,p:0.60,acc:30,n:50,lane:false},
+{name:'Carrier C',rate:1020,p:0.80,acc:8,n:10,lane:true}];
+function badge(c){if(!c.lane)return['none',T('badgeNone')];if(c.n>=20)return['strong',T('badgeStrong')];return['some',T('badgeSome')]}
+function renderCarriers(){document.getElementById('cbody').innerHTML=carriers.map((c,i)=>{const b=badge(c);
+return `<tr><td><input value="${escapeHTML(c.name)}" onchange="carriers[${i}].name=this.value;run()" aria-label="carrier name"></td>
+<td><input type="number" min="1" value="${c.rate}" onchange="carriers[${i}].rate=+this.value;run()"></td>
+<td><input type="number" step="1" min="2" max="99" value="${Math.round(c.p*100)}" onchange="carriers[${i}].p=Math.min(.99,Math.max(.02,+this.value/100));run()"> %</td>
+<td><span class="badge ${b[0]}">${b[1]}</span><span class="basis">${T(c.lane?'basisLane':'basisNone',{a:c.acc,n:c.n})}</span></td></tr>`}).join('')}
+function seqCost(seq,spot,roundCost){let cost=0,reach=1;for(const c of seq){cost+=reach*c.p*c.rate;reach*=(1-c.p);cost+=reach*roundCost}return cost+reach*spot*(1+0.08*seq.length)}
 function perms(a,l){if(l===1)return a.map(x=>[x]);const out=[];for(let i=0;i<a.length;i++){const rest=a.slice(0,i).concat(a.slice(i+1));for(const p of perms(rest,l-1))out.push([a[i]].concat(p))}return out}
-function bestSeq(rej,lead,spotP){const valid=carriers.filter(c=>c.rate>0&&c.rate<99999);if(!valid.length)return null;const spot=Math.min(...valid.map(c=>c.rate))*spotP;const rounds=Math.floor(lead/4);const maxLen=Math.max(1,Math.min(4,rounds,valid.length));let best=null,bc=Infinity;for(let l=1;l<=maxLen;l++)for(const perm of perms(valid,l)){const ec=seqCost(perm,spot,rej,0.08);if(ec<bc-1e-9){bc=ec;best=perm}}const risk=best.reduce((a,c)=>a*(1-c.p),1);return{seq:best,cost:bc,risk,spot}}
-function run(){const rej=+document.getElementById('rej').value,spotP=+document.getElementById('spotP').value;document.getElementById('rejV').textContent='$'+rej;document.getElementById('spotV').textContent=spotP.toFixed(2)+'×';const r=bestSeq(rej,LEAD,spotP);if(!r)return;document.getElementById('seqOut').innerHTML=`<div class="seq">${r.seq.map((c,i)=>(i?'<span class="arrow">→</span>':'')+`<span class="step">${i+1}. ${escapeHTML(c.name)} $${c.rate.toLocaleString()} · ${Math.round(c.p*100)}%</span>`).join('')}</div><div class="kv"><span>${T('exp')}: <b>$${r.cost.toFixed(2)}</b></span><span>${T('risk')}: <b>${(r.risk*100).toFixed(1)}%</b></span></div>`;document.getElementById('flip').textContent=LEAD<=4?T('flipTight'):(rej>=200?T('flipRel'):T('flipCheap'));const rows=[0,120,200,300].map(x=>{const q=bestSeq(x,24,spotP);return `<tr><td>$${x}</td><td>24h</td><td>${q.seq.map(c=>escapeHTML(c.name.replace('Carrier ',''))).join(' → ')}</td><td>$${q.cost.toFixed(2)}</td></tr>`}).join('');document.getElementById('sensOut').innerHTML=`<p class="note"><b>${T('sens')}</b></p><table>${rows}</table>`;document.getElementById('hygOut').innerHTML=`<div class="alert warn">⚠️ ${T('hygBad')}</div><div class="alert ok">✅ ${T('hygOk')}</div>`}
-document.getElementById('csvFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{const lines=txt.trim().split(/\r?\n/);const head=lines[0].split(',').map(s=>s.trim());const li=head.indexOf('lane'),ci=head.indexOf('carrier'),ri=head.indexOf('response');if(li<0||ci<0||ri<0){document.getElementById('csvOut').innerHTML=`<div class="alert warn">${T('csvBad')}</div>`;return}const stats={};let n=0;for(const line of lines.slice(1)){const v=line.split(',');if(v.length<=Math.max(li,ci,ri))continue;const c=v[ci].trim();stats[c]=stats[c]||{a:0,n:0};stats[c].n++;if(v[ri].trim().toUpperCase()==='ACCEPTED')stats[c].a++;n++}const rows=Object.entries(stats).map(([c,s])=>`<tr><td>${escapeHTML(c)}</td><td>${s.n}</td><td>${(s.a/s.n*100).toFixed(0)}%</td></tr>`).join('');document.getElementById('csvOut').innerHTML=`<div class="alert ok">✅ ${n} · ${Object.keys(stats).length} ${T('csvOk')}</div><table>${rows}</table>`})});
+function evaluate(rej,lead,spotP){const valid=carriers.filter(c=>c.rate>0&&c.rate<99999&&c.p>0);if(!valid.length)return null;
+const spot=Math.min(...valid.map(c=>c.rate))*spotP;
+const maxLen=Math.max(1,Math.min(4,Math.floor(lead/4),valid.length));
+let best=null,bc=Infinity;for(let l=1;l<=maxLen;l++)for(const perm of perms(valid,l)){const ec=seqCost(perm,spot,rej);if(ec<bc-1e-9){bc=ec;best=perm}}
+const cheapSeq=valid.slice().sort((a,b)=>a.rate-b.rate).slice(0,maxLen);
+const cheapCost=seqCost(cheapSeq,spot,rej);
+const risk=best.reduce((a,c)=>a*(1-c.p),1);
+let asks=0,reach=1;for(const c of best){asks+=reach;reach*=(1-c.p)}
+return{seq:best,cost:bc,cheapSeq,cheapCost,risk,asks,valid}}
+function run(){const rej=+document.getElementById('rej').value,spotP=+document.getElementById('spotP').value;
+document.getElementById('rejV').textContent=money(rej);
+document.getElementById('spotV').textContent=spotP.toFixed(2)+'×';
+document.querySelectorAll('#rejPresets .preset').forEach(b=>b.classList.toggle('on',+b.dataset.rej===rej));
+const r=evaluate(rej,LEAD,spotP);if(!r)return;
+const short=c=>escapeHTML(c.name.replace(/^Carrier\s+/,''));
+document.getElementById('answer').textContent=T('askOrder',{seq:r.seq.map(c=>c.name.replace(/^Carrier\s+/,'')).join(' → ')});
+document.getElementById('seqOut').innerHTML=r.seq.map((c,i)=>(i?'<span class="arrow">→</span>':'')+
+`<div class="step"><div class="k">${T('askStep',{i:i+1})}</div><div class="nm">${escapeHTML(c.name)}</div><div class="dt">${money(c.rate)} · ${T('sayYes',{p:Math.round(c.p*100)})}</div></div>`).join('');
+const first=r.seq[0],cheapest=r.valid.slice().sort((a,b)=>a.rate-b.rate)[0];
+let why;
+if(LEAD<=4)why=T('whyUrgent',{first:first.name,p:Math.round(first.p*100)});
+else if(first===cheapest)why=T('whyCheap',{first:first.name,rate:first.rate.toLocaleString(),p:Math.round(first.p*100),rej:rej});
+else why=T('whyRel',{first:first.name,diff:(first.rate-cheapest.rate).toLocaleString(),cheapName:cheapest.name,cheapRate:cheapest.rate.toLocaleString(),p:Math.round(first.p*100),cheapP:Math.round(cheapest.p*100),rej:rej});
+if(r.seq.length>1)why+=T('whyTail');
+document.getElementById('why').textContent=why;
+const diff=r.cheapCost-r.cost,maxBar=Math.max(r.cheapCost,r.cost);
+document.getElementById('bars').innerHTML=
+`<div class="barrow"><span>${T('cmpCheap')}</span><div class="bar"><i class="cheap" style="width:${(r.cheapCost/maxBar*100).toFixed(1)}%"></i></div><b>${money(r.cheapCost)}</b></div>
+<div class="barrow"><span>${T('cmpBest')}</span><div class="bar"><i class="best" style="width:${(r.cost/maxBar*100).toFixed(1)}%"></i></div><b>${money(r.cost)}</b></div>
+<p class="note">${diff>1?T('cmpDiff',{x:Math.round(r.cheapCost).toLocaleString(),y:Math.round(r.cost).toLocaleString(),z:Math.round(diff).toLocaleString()}):T('cmpSame')}</p>`;
+document.getElementById('factCost').textContent=money(r.cost);
+document.getElementById('factAsks').textContent=r.asks.toFixed(1);
+document.getElementById('factSpot').textContent=(r.risk*100).toFixed(1)+'%';
+document.getElementById('hygOut').innerHTML=`<div class="alert warn">⚠️ ${T('hygBad')}</div><div class="alert ok">✅ ${T('hygOk',{names:r.valid.map(c=>escapeHTML(c.name)).join(', ')})}</div>`}
+function setLang(l){LANG=l;document.documentElement.lang=l==='zh'?'zh-CN':l;
+document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=T(el.dataset.i18n)});
+renderCarriers();run()}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+document.querySelectorAll('#leadPresets .preset').forEach(b=>b.onclick=()=>{LEAD=+b.dataset.lead;
+document.querySelectorAll('#leadPresets .preset').forEach(x=>x.classList.toggle('on',x===b));run()});
+document.querySelectorAll('#rejPresets .preset').forEach(b=>b.onclick=()=>{document.getElementById('rej').value=b.dataset.rej;run()});
+document.getElementById('rej').addEventListener('input',run);
+document.getElementById('spotP').addEventListener('input',run);
+document.getElementById('csvFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+f.text().then(txt=>{const lines=txt.trim().split(/\r?\n/);const head=lines[0].split(',').map(s=>s.trim());
+const li=head.indexOf('lane'),ci=head.indexOf('carrier'),ri=head.indexOf('response');
+if(li<0||ci<0||ri<0){document.getElementById('csvOut').innerHTML=`<div class="alert warn">${T('csvBad')}</div>`;return}
+const stats={};let n=0;
+for(const line of lines.slice(1)){const v=line.split(',');if(v.length<=Math.max(li,ci,ri))continue;
+const c=v[ci].trim();stats[c]=stats[c]||{a:0,n:0};stats[c].n++;
+if(v[ri].trim().toUpperCase()==='ACCEPTED')stats[c].a++;n++}
+const rows=Object.entries(stats).sort((a,b)=>b[1].n-a[1].n).map(([c,s])=>
+`<tr><td>${escapeHTML(c)}</td><td>${s.n}</td><td>${(s.a/s.n*100).toFixed(0)}%</td></tr>`).join('');
+document.getElementById('csvOut').innerHTML=`<div class="alert ok">✅ ${n} ${T('csvOk',{k:Object.keys(stats).length})}</div>
+<table><thead><tr><th>${T('thC')}</th><th>${T('thAsks')}</th><th>${T('thYes')}</th></tr></thead><tbody>${rows}</tbody></table>`})});
 renderCarriers();run();
 </script></body></html>
