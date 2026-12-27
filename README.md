@@ -119,14 +119,14 @@ calibrate from real data. Do not guess it.**
 In `Config` (algorithm.py): `prior_strength`, `global_accept_prior`,
 `spot_premium`, `hours_per_tender_round`, `reject_round_cost`,
 `spot_escalation_per_round`. Replace with values learned from
-tender history once Rafael's export arrives.
+tender history once the data owner's export arrives.
 
 ## When the data arrives
 
 1. `load_tender_history(path)` — required fields are listed in
    `TENDER_HISTORY_SCHEMA` (shipment_id, lane, carrier, tender_seq,
    tender_time, response, pickup_date, planned_cost, actual_cost,
-   changed_by). Column names to confirm with Rafael.
+   changed_by). Column names to confirm with the data owner.
 2. Estimate from the data: rejection cost, spot premium, and how much
    spot escalates as pickup approaches.
 3. Backtest: compare actual outcomes vs. what the algorithm would have
@@ -143,3 +143,57 @@ Demo uses synthetic data only (seed 7): Layer 1 drops the 999,999.99
 placeholder; Layers 2–4 rank B → C → A at the default $120 rejection
 cost; Layer 5 moves overflow loads from B to C when B's capacity (4)
 fills.
+
+## v6 — clean labels, online model, honest range (`tender_copilot_v6.py`)
+
+v6 fixes five issues found by re-checking v3–v5 against the raw exports:
+
+1. **Spot-confirmation contamination removed.** A Spot award is confirmed
+   in OTM with an ordinary tender to the winner; those acceptances
+   (~10% of all acceptances in the Jul–Nov 2026 data) are not contract
+   acceptances and are excluded before learning. Some carriers' true
+   contract acceptance is far lower than the contaminated figure.
+2. **No double-counted rejection cost.** On contract outcomes carriers
+   are paid their own contract rate, so the extra cost after a rejection
+   is the next carrier's rate difference — already priced by the sequence
+   optimizer. The real cost of delay is modeled as (a) lower acceptance
+   when a carrier is asked later in the sequence (round factors) and
+   (b) a Spot premium that rises per failed contract tender. "Go to
+   Spot now" is an explicit option.
+3. **Paper rates flagged.** About two-thirds of contract offers come
+   from carriers never tendered on that lane in five months. Pilot mode
+   only allows an evidence-backed first carrier (≥5 clean lane tenders,
+   ≥50% acceptance, ≥2% expected gain); low-evidence carriers are
+   ranked on a pessimistic posterior quantile in explore mode.
+4. **Spot reference price** uses only carriers that actually move
+   freight on the lane, so unused paper rates cannot make Spot look
+   artificially cheap.
+5. **Online acceptance model.** Hierarchical shrinkage (lane+carrier →
+   carrier+origin → carrier → network, K=3) updated causally with every
+   tender, as a daily-refreshed production model would be. First-tender
+   AUC improved from 0.851 (frozen) to 0.874 (online) out of time.
+
+Rates are priced as of the pickup date (per-mile vs flat basis,
+MIN_COST floor, state-zone fallback, 2999 expiration dates capped) with
+a weekly per-mile fuel table that is the same for all carriers.
+Carriers missing from the rate export, or rated at $0 (e.g. dedicated
+fleets), get a clearly labelled proxy cost instead of being dropped.
+
+Evaluation (train Jul–Sep, test Oct–Nov, 3,733 shipments) reports a
+range, not a point claim: pilot-grade policy ≈2.1% model-estimated
+expected-cost reduction changing the first carrier on ≈20% of loads;
+allowing cold carriers ≈10.3–10.8%. The gap is the value of proving
+whether paper rates are real — that is what a pilot is for. Actual paid
+was 3.9% above the model's status-quo estimate on the same shipments.
+All dollar figures are model-based estimates, not measured savings.
+
+Inputs: Tender Activity Report, shipment cost analysis, TL Rate Export,
+Audit Report (distance + fuel per mile). Loaders are ready for carrier
+change history and tender timestamps when those become available.
+Client data and outputs stay in the approved environment; only code is
+published here.
+
+```bash
+python3 tender_copilot_v6.py tender_activity_report.xlsx \
+  shipment_cost_analysis.xlsx tl_rate_export.xlsx audit_report.xlsx
+```
